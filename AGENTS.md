@@ -1,5 +1,18 @@
 ## Project Configuration
 
+## Student application boundaries
+
+- Work only inside this independent Student project. Read canonical contracts when needed; never modify sibling projects or import their code.
+- Admin owns schema/migrations. `src/lib/server/db/schema.ts` is a query-only projection, never a migration source. No `db:push`, `db:migrate`, seeds, or new database here.
+- Use npm and the existing SvelteKit 3 setup. Local imports use `#lib/...` with explicit file extensions; form enhancement uses attachments.
+- Keep credentials, DB access, answer keys and provider requests under `src/lib/server` or server routes. Derive identity from validated database sessions.
+- Never invent local mastery, retention, unseen-question or mistake-resolution rules. Read `DATABASE_INTEGRATION.md` and `LEARNING_ENGINE_SPEC.md` before implementing those features.
+- Do not count unavailable views or provider adapters as completed learning features. Keep `STUDENT_MODULES.md` and `DEVELOPMENT_ROADMAP.md` accurate.
+- Run `npm run check`, `npm run lint`, `npm run test:unit -- --run`, `npm run build`, and `npm run test:e2e`. Browser tests require `npx playwright install chromium` first. A build is required before e2e.
+- Never run live database tests without a designated staging connection and fixture scope. Current offline tests do not prove shared DB behavior.
+
+---
+
 - **Language**: TypeScript
 - **Package Manager**: npm
 - **Add-ons**: prettier, eslint, vitest, playwright, tailwindcss, ai-tools

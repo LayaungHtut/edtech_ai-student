@@ -1,57 +1,50 @@
-# sv
+# Learnwise · Student
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+An independent curriculum-based student application built with SvelteKit, TypeScript, Tailwind, Drizzle, Neon, Zod, Cytoscape and ECharts. Student records use the shared Admin-owned database.
 
-## Creating a project
+**Status: integration baseline, not the complete platform.** Auth, curriculum, content views, timed MCQ assessments and existing-record views have implementation code. Live database behavior needs staging validation. AI tutoring, adaptive learning, hints, unseen verification, mistake resolution and retention scheduling remain gated by missing shared contracts. See [module status](STUDENT_MODULES.md) and [roadmap](DEVELOPMENT_ROADMAP.md).
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Run locally
 
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
+Use Node 26 and npm (matching this workspace).
 
 ```sh
-# recreate this project
-npx sv@1.12.1 create --template minimal --types ts --add prettier eslint vitest="usages:unit,component" playwright="demo:no" tailwindcss="plugins:typography,forms" ai-tools="ide:claude-code,cursor,gemini,opencode,pi,vscode,other+delivery:plugin+tools:mcp,svelte-code-writer,svelte-core-bestpractices,svelte-file-editor+mcpSetup:remote+agentsMd:yes+optInSkills:svelte-mcp-feedback" --install npm ./
-```
-
-## Adding features
-
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
+npm ci
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
+The app runs without credentials and clearly displays disconnected/signed-out states. For live functionality, copy `.env.example` to `.env` and supply the approved shared staging `DATABASE_URL`. The dev/start scripts load `.env` server-side. Obtain Admin-provisioned roles, published content, classroom enrollments and assessment assignments. Do not create a separate database or run migrations here.
 
-To create a production version of your app:
+## Verify
 
 ```sh
+npm run check
+npm run lint
+npm run test:unit -- --run
 npm run build
+npx playwright install chromium
+npm run test:e2e
+node scripts/check-schema.mjs D:/Education_AI/edtech_ai_admin/src/lib/server/db/schema
 ```
 
-You can preview the production build with `npm run preview`.
+The schema checker compares table/column names without executing sibling code. It does not replace database type/constraint checks or multi-user integration tests. Unit/provider tests make no paid AI requests. Browser tests expect an unconfigured database and run the production preview.
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
-"# edtech_ai-student" 
+## Deploy
+
+The Node adapter builds to `build/`; run `npm start`. Set `DATABASE_URL`, external HTTPS `ORIGIN`, `BODY_SIZE_LIMIT=65536`, `HOST` and `PORT` in the hosting environment. Use TLS at the proxy and an edge rate limiter for authentication and future AI endpoints. App cookies are first-party `HttpOnly`, `SameSite=Lax`, secure in production. Do not pass secrets through public environment variables.
+
+Do not deploy with student data until staging ownership/concurrency checks, immutable assessment content and the security prerequisites in [business rules](BUSINESS_RULES.md) pass. No deployment or migration was performed by this implementation.
+
+## Documentation
+
+- [Project overview](PROJECT_OVERVIEW.md)
+- [System architecture](SYSTEM_ARCHITECTURE.md)
+- [Student modules](STUDENT_MODULES.md)
+- [Database integration and missing contracts](DATABASE_INTEGRATION.md)
+- [API contracts](API_CONTRACTS.md)
+- [Business rules](BUSINESS_RULES.md)
+- [Learning engine](LEARNING_ENGINE_SPEC.md)
+- [AI integration](AI_INTEGRATION_SPEC.md)
+- [Development roadmap](DEVELOPMENT_ROADMAP.md)
+
+The Svelte MCP tools specified by `AGENTS.md` were unavailable during implementation. Local Svelte/TypeScript compiler validation was used; this is not an MCP autofixer result.
