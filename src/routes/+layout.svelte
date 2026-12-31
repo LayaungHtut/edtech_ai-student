@@ -36,7 +36,7 @@
 </script>
 
 <svelte:window
-	onkeydown={(event) => {
+	onkeydown={(event: KeyboardEvent) => {
 		if (event.key === 'Escape' && menuOpen) menuOpen = false;
 	}}
 />
@@ -119,10 +119,9 @@
 	</div>
 	<nav class="bottom-nav" aria-label="Mobile navigation">
 		{#each bottomNavigation as item (item.href)}
-			{@const active = isBottomNavActive(item)}
 			<a
 				href={resolve(item.href)}
-				aria-current={active ? 'page' : undefined}
+				aria-current={isBottomNavActive(item) ? 'page' : undefined}
 				onclick={() => (menuOpen = false)}
 			>
 				<span class="bottom-nav-icon"><Icon name={item.icon} size={20} /></span>
