@@ -9,6 +9,17 @@ export const navigation = [
 	{ href: '/history', label: 'Learning history', icon: 'history' },
 	{ href: '/classrooms', label: 'My classrooms', icon: 'people' }
 ];
+export const bottomNavigation: Array<{
+	href: string;
+	label: string;
+	icon: string;
+	prefixes: string[];
+}> = [
+	{ href: '/', label: 'Home', icon: 'home', prefixes: [] },
+	{ href: '/curriculum', label: 'Learn', icon: 'book', prefixes: ['/curriculum', '/concepts'] },
+	{ href: '/practice', label: 'Practice', icon: 'spark', prefixes: ['/practice'] },
+	{ href: '/assessments', label: 'Assess', icon: 'check', prefixes: ['/assessments'] }
+];
 export const modes = [
 	{ id: 'visuals', label: 'Visuals', icon: 'map' },
 	{ id: 'real_life_examples', label: 'Real-life examples', icon: 'home' },

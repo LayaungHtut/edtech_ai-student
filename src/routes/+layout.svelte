@@ -7,12 +7,39 @@
 	import '@fontsource/inter/700.css';
 	import '@fontsource/jetbrains-mono/500.css';
 	import { page } from '$app/state';
-	import { navigation } from '#lib/ui.ts';
+	import { bottomNavigation, navigation } from '#lib/ui.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import type { LayoutProps } from './$types';
 	let { children, data }: LayoutProps = $props();
 	let menuOpen = $state(false);
+	const secondaryPaths = [
+		'/mistakes',
+		'/retention',
+		'/analytics',
+		'/history',
+		'/classrooms',
+		'/profile'
+	];
+	function isBottomNavActive(item: (typeof bottomNavigation)[number]) {
+		const path = page.url.pathname;
+		return (
+			path === item.href ||
+			item.prefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))
+		);
+	}
+	let moreActive = $derived(
+		menuOpen ||
+			secondaryPaths.some(
+				(prefix) => page.url.pathname === prefix || page.url.pathname.startsWith(`${prefix}/`)
+			)
+	);
 </script>
+
+<svelte:window
+	onkeydown={(event) => {
+		if (event.key === 'Escape' && menuOpen) menuOpen = false;
+	}}
+/>
 
 <svelte:head>
 	<meta name="theme-color" content="#4f46e5" /><meta
@@ -22,7 +49,13 @@
 </svelte:head>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="app-shell">
-	<aside class={{ open: menuOpen }} aria-label="Sidebar">
+	{#if menuOpen}<button
+			type="button"
+			class="sidebar-backdrop"
+			aria-label="Close navigation"
+			onclick={() => (menuOpen = false)}
+		></button>{/if}
+	<aside id="sidebar-drawer" class={{ open: menuOpen }} aria-label="Sidebar">
 		<a class="brand" href={resolve('/')} onclick={() => (menuOpen = false)}>
 			<span class="brand-mark"><Icon name="book" size={23} /></span>learn<span class="brand-dot">
 				wise
@@ -55,12 +88,14 @@
 		<header class="topbar">
 			<div class="topbar-left">
 				<button
+					type="button"
 					class="icon-button mobile-menu"
 					aria-label="Toggle navigation"
+					aria-controls="sidebar-drawer"
 					aria-expanded={menuOpen}
 					onclick={() => (menuOpen = !menuOpen)}
 				>
-					<Icon name="menu" />
+					<Icon name={menuOpen ? 'close' : 'menu'} />
 				</button><span>Student workspace</span><span>/</span><strong>
 					{navigation.find((n) => n.href === page.url.pathname)?.label ?? 'Your journey'}
 				</strong>
@@ -82,4 +117,28 @@
 		<main id="main" tabindex="-1">{@render children()}</main>
 		<footer>Learn with curiosity. Progress at your pace.<span>Learnwise · Student</span></footer>
 	</div>
+	<nav class="bottom-nav" aria-label="Mobile navigation">
+		{#each bottomNavigation as item (item.href)}
+			{@const active = isBottomNavActive(item)}
+			<a
+				href={resolve(item.href)}
+				aria-current={active ? 'page' : undefined}
+				onclick={() => (menuOpen = false)}
+			>
+				<span class="bottom-nav-icon"><Icon name={item.icon} size={20} /></span>
+				<span class="bottom-nav-label">{item.label}</span>
+			</a>
+		{/each}
+		<button
+			type="button"
+			class={{ active: moreActive }}
+			aria-label="More navigation"
+			aria-controls="sidebar-drawer"
+			aria-expanded={menuOpen}
+			onclick={() => (menuOpen = !menuOpen)}
+		>
+			<span class="bottom-nav-icon"><Icon name={menuOpen ? 'close' : 'grid'} size={20} /></span>
+			<span class="bottom-nav-label">{menuOpen ? 'Close' : 'More'}</span>
+		</button>
+	</nav>
 </div>
