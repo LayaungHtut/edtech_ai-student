@@ -4,6 +4,7 @@
 	import type { PageProps } from './$types';
 	let { data, form }: PageProps = $props();
 	let busy = $state(false);
+	let showPassword = $state(false);
 </script>
 
 <svelte:head><title>Sign in · Learnwise</title></svelte:head>
@@ -34,15 +35,29 @@
 				maxlength="254"
 				placeholder="you@example.com"
 			/>
-		</label><label>
-			Password<input
-				name="password"
-				type="password"
-				autocomplete="current-password"
-				required
-				maxlength="256"
-			/>
-		</label><button class="button" disabled={busy || !data.configured}>
+		</label>
+		<div class="password-field">
+			<label for="login-password">Password</label>
+			<div class="password-controls">
+				<input
+					id="login-password"
+					name="password"
+					type={showPassword ? 'text' : 'password'}
+					autocomplete="current-password"
+					required
+					maxlength="256"
+				/>
+				<button
+					type="button"
+					class="text-link"
+					aria-controls="login-password"
+					onclick={() => (showPassword = !showPassword)}
+				>
+					{showPassword ? 'Hide password' : 'Show password'}
+				</button>
+			</div>
+		</div>
+		<button class="button" disabled={busy || !data.configured}>
 			{busy ? 'Signing in…' : 'Sign in'}
 		</button>
 	</form>
@@ -55,3 +70,23 @@
 		</a>
 	</div>
 </section>
+
+<style>
+	.password-field {
+		display: grid;
+		gap: 0.5rem;
+	}
+	.password-controls {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+	.password-controls input {
+		flex: 1;
+		min-width: 0;
+	}
+	.password-controls button {
+		min-height: 44px;
+		flex-shrink: 0;
+	}
+</style>
