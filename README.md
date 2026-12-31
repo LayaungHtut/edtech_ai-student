@@ -31,7 +31,11 @@ The schema checker compares table/column names without executing sibling code. I
 
 ## Deploy
 
-The Node adapter builds to `build/`; run `npm start`. Set `DATABASE_URL`, external HTTPS `ORIGIN`, `BODY_SIZE_LIMIT=65536`, `HOST` and `PORT` in the hosting environment. Use TLS at the proxy and an edge rate limiter for authentication and future AI endpoints. App cookies are first-party `HttpOnly`, `SameSite=Lax`, secure in production. Do not pass secrets through public environment variables.
+On Vercel, `vercel.json` selects the SvelteKit framework and clears the static output-directory override. The build selects `@sveltejs/adapter-vercel` when Vercel sets `VERCEL=1`, producing `.vercel/output` with server functions and static assets. Commit the configuration and lockfile, then redeploy. In Project Settings, use this repository's root, the SvelteKit framework, Node 26, and no custom `public` output directory. Configure `DATABASE_URL` and other server secrets in Vercel's environment settings for the intended deployment environment; local `.env` files are not deployed. See the [SvelteKit Vercel adapter](https://svelte.dev/docs/kit/adapter-vercel) and [Vercel configuration](https://vercel.com/docs/project-configuration/vercel-json) documentation.
+
+For standalone Node hosting (without `VERCEL=1`), the Node adapter builds to `build/`; run `npm start`. Set `DATABASE_URL`, external HTTPS `ORIGIN`, `BODY_SIZE_LIMIT=65536`, `HOST` and `PORT` in that hosting environment. Use TLS at the proxy and an edge rate limiter for authentication and future AI endpoints. App cookies are first-party `HttpOnly`, `SameSite=Lax`, secure in production. Do not pass secrets through public environment variables.
+
+Deployment-fix verification (2026-12-31): the Node build and 25 unit/component tests pass; all seven browser checks pass before the existing Windows shutdown hang. Svelte checking has no errors; the existing layout deprecation warning and lint error remain. The Vercel adapter reaches function generation locally but Windows denies its required symbolic link (`EPERM`), so a completed Linux/Vercel build is still required. npm reports four development-dependency advisories in the adapter's tracing/archive dependencies; no forced downgrade or major-version override was applied.
 
 Do not deploy with student data until staging ownership/concurrency checks, immutable assessment content and the security prerequisites in [business rules](BUSINESS_RULES.md) pass. No deployment or migration was performed by this implementation.
 
