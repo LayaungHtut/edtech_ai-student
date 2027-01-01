@@ -78,11 +78,14 @@
 			problems may need different methods.
 		</p>{/if}
 	{#each materials as material (material.id)}<article>
-			<h3>{material.title}</h3>
+			<div class="section-heading">
+				<h3>{material.title}</h3>
+				{#if material.sourceScope === 'teacher'}<span class="status-tag">Class lecture</span>{/if}
+			</div>
 			<p class="prose-text">{material.body}</p>
 			{#each data.detail.media.filter((item) => item.materialId === material.id) as media (media.id)}<img
 					src={media.url}
-					alt={media.alt ?? ''}
+					alt={media.alt || material.title}
 					loading="lazy"
 				/>{/each}
 		</article>{/each}

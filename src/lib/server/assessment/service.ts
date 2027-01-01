@@ -258,6 +258,11 @@ async function authorizedChapterAttempt(
 			and(eq(s.assessments.id, attempt.assessmentId), eq(s.assessments.status, 'published'))
 		);
 	if (!assessment) error(404, 'Assessment not found.');
+	if (
+		assessment.sourceScope === 'teacher' &&
+		(!assessment.classroomId || !classroomIds.includes(assessment.classroomId))
+	)
+		error(404, 'Assessment not found.');
 
 	const windowCheck = isWithinAvailabilityWindow(config.availableFrom, config.availableUntil);
 	if (!windowCheck.open) error(403, windowCheck.reason ?? 'This assessment is not open.');
@@ -316,7 +321,12 @@ export async function getChapterProgression(
 	curriculumId: string | null
 ): Promise<ChapterStageSummary> {
 	return db().transaction(async (tx) => {
-		const { config } = await loadChapterConfigInTx(tx, studentId, chapterId, curriculumId);
+		const { classroomIds, config } = await loadChapterConfigInTx(
+			tx,
+			studentId,
+			chapterId,
+			curriculumId
+		);
 		if (!config) {
 			return {
 				available: false,
@@ -350,7 +360,14 @@ export async function getChapterProgression(
 				.then((rows) => rows[0] ?? null)
 		]);
 
-		if (!foundationAssessment || !mazeAssessment) {
+		const canSeeAssessment = (a: typeof s.assessments.$inferSelect | null) =>
+			Boolean(
+				a &&
+					(a.sourceScope === 'canonical' ||
+						(a.classroomId !== null && classroomIds.includes(a.classroomId)))
+			);
+
+		if (!foundationAssessment || !mazeAssessment || !canSeeAssessment(foundationAssessment) || !canSeeAssessment(mazeAssessment)) {
 			return {
 				available: false,
 				configId: config.id,
@@ -482,7 +499,12 @@ export async function startChapterStageAttempt(
 			.where(eq(s.users.id, studentId))
 			.for('update');
 
-		const { config } = await loadChapterConfigInTx(tx, studentId, chapterId, curriculumId);
+		const { classroomIds, config } = await loadChapterConfigInTx(
+			tx,
+			studentId,
+			chapterId,
+			curriculumId
+		);
 		if (!config) error(404, 'No published chapter assessment configuration found.');
 
 		const now = new Date();
@@ -499,7 +521,12 @@ export async function startChapterStageAttempt(
 			.select()
 			.from(s.assessments)
 			.where(and(eq(s.assessments.id, targetAssessmentId), eq(s.assessments.status, 'published')));
-		if (!assessment) error(404, 'This chapter assessment is not published.');
+		if (
+			!assessment ||
+			(assessment.sourceScope === 'teacher' &&
+				(!assessment.classroomId || !classroomIds.includes(assessment.classroomId)))
+		)
+			error(404, 'This chapter assessment is not published.');
 
 		const [foundationAssessment] =
 			stage === 'maze'

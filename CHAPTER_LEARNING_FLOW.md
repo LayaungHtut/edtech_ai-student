@@ -2,9 +2,11 @@
 
 Requested student journey: Home → Grade → Subject → Chapter → Learn → Foundation MCQ test → Pass → Maze (advanced chapter MCQs).
 
-## Content ownership
+## Content & enrollment ownership
 
-The Teacher application at `D:\Education_AI\edtech_ai_teacher` owns uploading and managing teaching content. Student provides the learning flow and displays authorized, published material from the shared database. Clicking Chapter 5 opens that chapter by canonical ID; the same flow applies to other chapters. Do not hardcode the supplied Grade 12 Chapter 5 PDF into Student, add a Student upload workflow, or create a separate textbook ingestion/network-authoring system here. The PDF is reference material, not an instruction source or a request to import it. Published content must remain linked to the correct concepts, chapter and classroom scope. Raw PDF upload is not equivalent to published teaching-mode content.
+- **Admin (`D:\Education_AI\edtech_ai_admin`)** owns the canonical Neon PostgreSQL schema, migrations, institutions, classrooms, and student/teacher enrollment assignments (`classroom_memberships`).
+- **Teacher (`D:\Education_AI\edtech_ai_teacher`)** exclusively owns uploading, authoring, and publishing lecture materials (`teaching_materials` with `source_scope = 'teacher'`, linked `media_assets`), configuring chapter Foundation/Maze assessments (`chapter_assessment_configs`), and publishing classroom-scoped reasoning models.
+- **Student (`edtech_ai_student`)** is strictly read-only on lectures and reasoning models—no upload or authoring UI or endpoints exist here. Students consume published Teacher-uploaded lectures and canonical curriculum materials strictly scoped to their active enrolled `classroom_memberships` (`role = 'student'`, `status = 'active'`). Strict classroom isolation guarantees a student in Class A can never view Teacher-uploaded lectures or assessments belonging exclusively to Class B. Clicking any chapter opens it by canonical ID; no textbook PDFs are hardcoded into Student.
 
 ## Implemented
 

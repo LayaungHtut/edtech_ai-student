@@ -10,6 +10,12 @@ Read-only inspection on 2027-01-01 used:
 
 Query-only projections in `src/lib/server/db/schema.ts` now cover Admin's `chapter_assessment_configs`, `assessment_question_revisions`, `reasoning_models`, `reasoning_model_versions`, `reasoning_node_revisions`, `reasoning_node_relationships`, `question_classification_reports`, `classification_node_links`, `source_locators`, and `source_documents` tables.
 
+## Role & ownership boundaries
+
+- **Admin** owns schema/migrations, institutions, classrooms, curriculum taxonomy, and active `classroom_memberships` enrollments.
+- **Teacher** exclusively uploads and publishes class lecture materials (`teaching_materials` with `source_scope = 'teacher'`, `classroom_id`, `status = 'published'`, and linked `media_assets`) and configures classroom chapter assessments.
+- **Student** reads only published content and assessments authorized by the student's validated session and active `classroom_memberships`, enforcing strict Class A vs. Class B isolation with no lecture upload/authoring endpoints.
+
 The Teacher documentation was also inspected but its earlier missing-schema audit was stale; actual Admin schema files were used. Contracts were changing during development: rerun compatibility checks before deployment.
 
 ## Local projection policy

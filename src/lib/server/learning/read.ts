@@ -25,7 +25,8 @@ export async function enrolledClassrooms(studentId: string) {
 }
 export async function curriculum(studentId: string) {
 	const rooms = await enrolledClassrooms(studentId);
-	if (!rooms.length) return [];
+	const boundRooms = rooms.filter((r) => r.curriculumId || r.subjectId || r.academicLevelId);
+	if (!boundRooms.length) return [];
 	return db()
 		.select({
 			id: s.concepts.id,
@@ -62,9 +63,9 @@ export async function curriculum(studentId: string) {
 				eq(s.curricula.status, 'published'),
 				eq(s.academicLevels.isActive, true),
 				or(
-					...rooms.map((r) =>
+					...boundRooms.map((r) =>
 						and(
-							eq(s.curricula.id, r.curriculumId ?? '00000000-0000-0000-0000-000000000000'),
+							r.curriculumId ? eq(s.curricula.id, r.curriculumId) : undefined,
 							r.subjectId ? eq(s.subjects.id, r.subjectId) : undefined,
 							r.academicLevelId ? eq(s.chapters.academicLevelId, r.academicLevelId) : undefined
 						)
@@ -158,6 +159,7 @@ export async function learningRecords(studentId: string) {
 }
 export async function assignments(studentId: string) {
 	const rooms = await enrolledClassrooms(studentId);
+	const roomIds = rooms.map((r) => r.id);
 	return db()
 		.select({
 			id: s.assessmentAssignments.id,
@@ -174,30 +176,33 @@ export async function assignments(studentId: string) {
 		.where(
 			and(
 				eq(s.assessments.status, 'published'),
-				or(
-					isNull(s.assessmentAssignments.classroomId),
-					inArray(
-						s.assessmentAssignments.classroomId,
-						rooms.map((r) => r.id)
-					)
-				),
-				or(
-					eq(s.assessmentAssignments.studentId, studentId),
-					and(
-						isNull(s.assessmentAssignments.studentId),
-						inArray(
-							s.assessmentAssignments.classroomId,
-							rooms.map((r) => r.id)
+				roomIds.length
+					? or(
+							isNull(s.assessmentAssignments.classroomId),
+							inArray(s.assessmentAssignments.classroomId, roomIds)
 						)
-					)
-				),
-				or(
-					eq(s.assessments.sourceScope, 'canonical'),
-					inArray(
-						s.assessments.classroomId,
-						rooms.map((r) => r.id)
-					)
-				)
+					: isNull(s.assessmentAssignments.classroomId),
+				roomIds.length
+					? or(
+							eq(s.assessmentAssignments.studentId, studentId),
+							and(
+								isNull(s.assessmentAssignments.studentId),
+								inArray(s.assessmentAssignments.classroomId, roomIds)
+							)
+						)
+					: eq(s.assessmentAssignments.studentId, studentId),
+				roomIds.length
+					? or(
+							and(
+								eq(s.assessments.sourceScope, 'canonical'),
+								isNull(s.assessments.classroomId)
+							),
+							inArray(s.assessments.classroomId, roomIds)
+						)
+					: and(
+							eq(s.assessments.sourceScope, 'canonical'),
+							isNull(s.assessments.classroomId)
+						)
 			)
 		)
 		.orderBy(asc(s.assessmentAssignments.dueAt));
