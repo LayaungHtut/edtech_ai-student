@@ -132,15 +132,87 @@
 			Your answers have been scored and saved. This assessment score is separate from mastery and
 			retention.
 		</p>
+		{#if data.attempt.chapterContext}
+			{@const ctx = data.attempt.chapterContext}
+			<div class="notice" style="margin-top:16px" role="status">
+				<div>
+					<strong>
+						{ctx.stage === 'foundation' ? 'Foundation test' : 'Maze'} · {ctx.chapterTitle}
+					</strong>
+					<p>
+						{#if ctx.stage === 'foundation'}
+							{ctx.passed
+								? `You met the ${ctx.passThresholdPct}% pass mark. ${ctx.mazeReason}`
+								: `Pass mark is ${ctx.passThresholdPct}%. Review the explanations below, then retry when ready.`}
+						{:else}
+							Maze attempt complete. Review the step-by-step solutions below to sharpen your
+							reasoning.
+						{/if}
+					</p>
+				</div>
+			</div>
+		{/if}
 		<div class="actions-row">
-			<a class="button" href={resolve('/curriculum')}>Continue learning</a><a
+			{#if data.attempt.chapterContext}<a
+					class="button"
+					href={resolve('/chapters/[id]', { id: data.attempt.chapterContext.chapterId })}
+				>
+					{data.attempt.chapterContext.stage === 'foundation' &&
+					data.attempt.chapterContext.mazeUnlocked
+						? 'Return to chapter & unlock Maze'
+						: 'Return to chapter'}
+				</a>{:else}<a class="button" href={resolve('/curriculum')}>Continue learning</a>{/if}<a
 				class="text-link"
 				href={resolve('/[module]', { module: 'analytics' })}
 			>
 				See my progress
 			</a>
 		</div>
-	</section>{:else}<div class="assessment-layout">
+	</section>
+	{#if data.attempt.feedbackPolicy?.unavailableReason}<div class="notice" role="status">
+			<div>
+				<strong>Feedback release policy</strong>
+				<p>{data.attempt.feedbackPolicy.unavailableReason}</p>
+			</div>
+		</div>{/if}
+	{#if data.attempt.feedback.length}<section class="card">
+			<h2>Question review</h2>
+			<p class="help-text">
+				Compare your answer with the reasoning steps below. A single missed question is a clue for
+				what to check next, not a fixed label.
+			</p>
+			<div class="feedback-list">
+				{#each data.attempt.feedback as item, index (item.questionId)}<article
+						class="feedback-item"
+					>
+						<div class="section-heading">
+							<h3>Question {index + 1}</h3>
+							{#if item.isCorrect !== null}<span class="status-tag">
+									{item.isCorrect ? 'Correct' : 'Review needed'}
+								</span>{/if}
+						</div>
+						<p class="prose-text" style="margin-top:8px">{item.prompt}</p>
+						<p class="help-text" style="margin-top:10px">
+							<strong>Your answer:</strong>
+							{item.selectedLabel ? `${item.selectedLabel}. ${item.selectedText}` : 'No answer selected'}
+						</p>
+						{#if item.correctOption}<p class="help-text">
+								<strong>Correct answer:</strong>
+								{item.correctOption.label}. {item.correctOption.text}
+							</p>{/if}
+						{#if item.errorExplanation}<div class="notice" style="margin-top:10px;margin-bottom:0">
+								<div>
+									<strong>Why to check this</strong>
+									<p>{item.errorExplanation}</p>
+								</div>
+							</div>{/if}
+						{#if item.workedSolution}<div style="margin-top:12px">
+								<strong style="font-size:12px;color:#4d5066">Worked solution</strong>
+								<p class="prose-text" style="margin-top:4px">{item.workedSolution}</p>
+							</div>{/if}
+					</article>{/each}
+			</div>
+		</section>{/if}{:else}<div class="assessment-layout">
 		<section class="card">
 			{#if question}<p class="eyebrow">QUESTION {current + 1} OF {data.attempt.questions.length}</p>
 				<h2 class="prose-text">{question.prompt}</h2>

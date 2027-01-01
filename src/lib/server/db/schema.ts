@@ -203,6 +203,9 @@ export const assessments = pgTable('assessments', {
 	id: id(),
 	title: text('title').notNull(),
 	description: text('description'),
+	curriculumId: uuid('curriculum_id'),
+	version: integer('version').notNull(),
+	passThresholdPct: numeric('pass_threshold_pct', { precision: 5, scale: 2 }).notNull(),
 	assessmentType: assessmentType('assessment_type').notNull(),
 	status: lifecycle('status').notNull(),
 	timeLimitMinutes: integer('time_limit_minutes'),
@@ -231,6 +234,8 @@ export const assessmentAttempts = pgTable('assessment_attempts', {
 	assignmentId: uuid('assignment_id'),
 	studentId: uuid('student_id').notNull(),
 	attemptNumber: integer('attempt_number').notNull(),
+	assessmentVersion: integer('assessment_version').notNull().default(1),
+	questionSnapshotJson: jsonb('question_snapshot_json').$type<Record<string, unknown> | null>(),
 	status: attemptStatus('status').notNull().default('in_progress'),
 	scoreRaw: numeric('score_raw', { precision: 8, scale: 2 }),
 	scoreMax: numeric('score_max', { precision: 8, scale: 2 }),
@@ -242,6 +247,8 @@ export const assessmentAttempts = pgTable('assessment_attempts', {
 export const assessmentQuestions = pgTable('assessment_questions', {
 	id: id(),
 	assessmentId: uuid('assessment_id'),
+	sourceScope: sourceScope('source_scope').notNull(),
+	version: integer('version').notNull(),
 	questionType: text('question_type').notNull(),
 	promptMarkdown: text('prompt_markdown').notNull(),
 	solutionMarkdown: text('solution_markdown'),
@@ -256,6 +263,7 @@ export const answerOptions = pgTable('answer_options', {
 	label: text('label').notNull(),
 	optionMarkdown: text('option_markdown').notNull(),
 	isCorrect: boolean('is_correct').notNull(),
+	feedbackMarkdown: text('feedback_markdown'),
 	misconceptionTagId: uuid('misconception_tag_id'),
 	sortOrder: integer('sort_order').notNull()
 });
@@ -328,4 +336,148 @@ export const platformSettings = pgTable('platform_settings', {
 	valueJson: jsonb('value_json').$type<unknown>().notNull(),
 	allowStudentOverride: boolean('allow_student_override').notNull(),
 	allowClassroomOverride: boolean('allow_classroom_override').notNull()
+});
+
+// Admin migration 0002: query-only projections. Never generate migrations from this file.
+export interface ReasoningNodeChoice {
+	choiceId: string;
+	label: string;
+	requiredEvidence: string;
+	targetStableNodeId: string | null;
+	isTerminal: boolean;
+}
+export interface ReasoningNodeSourceRef {
+	sourceLocatorId: string;
+	evidenceRole: 'definition' | 'application_example' | 'teacher_extension';
+}
+export type FeedbackReleasePolicy =
+	| 'after_submission'
+	| 'after_grading'
+	| 'after_due_date'
+	| 'never_keys';
+export type FoundationChangePolicy =
+	| 'preserve_existing_passes'
+	| 'invalidate_on_version_bump'
+	| 'reevaluate_on_threshold_increase';
+export type ClassroomTransferPolicy = 'portable_same_curriculum' | 'reverify_target_classroom';
+
+export const chapterAssessmentConfigs = pgTable('chapter_assessment_configs', {
+	id: id(),
+	chapterId: uuid('chapter_id').notNull(),
+	curriculumId: uuid('curriculum_id'),
+	classroomId: uuid('classroom_id'),
+	foundationAssessmentId: uuid('foundation_assessment_id').notNull(),
+	foundationAssessmentVersion: integer('foundation_assessment_version').notNull(),
+	mazeAssessmentId: uuid('maze_assessment_id').notNull(),
+	mazeAssessmentVersion: integer('maze_assessment_version').notNull(),
+	passThresholdPct: numeric('pass_threshold_pct', { precision: 5, scale: 2 }),
+	maxFoundationAttempts: integer('max_foundation_attempts'),
+	retryCooldownMinutes: integer('retry_cooldown_minutes').notNull(),
+	availableFrom: date('available_from'),
+	availableUntil: date('available_until'),
+	feedbackReleasePolicy: text('feedback_release_policy').$type<FeedbackReleasePolicy>().notNull(),
+	foundationChangePolicy: text('foundation_change_policy').$type<FoundationChangePolicy>().notNull(),
+	classroomTransferPolicy: text('classroom_transfer_policy')
+		.$type<ClassroomTransferPolicy>()
+		.notNull(),
+	publicationStatus: lifecycle('publication_status').notNull(),
+	version: integer('version').notNull(),
+	publishedAt: date('published_at')
+});
+export const assessmentQuestionRevisions = pgTable('assessment_question_revisions', {
+	id: id(),
+	questionId: uuid('question_id').notNull(),
+	revisionNumber: integer('revision_number').notNull(),
+	questionType: text('question_type').notNull(),
+	promptMarkdown: text('prompt_markdown').notNull(),
+	solutionMarkdown: text('solution_markdown'),
+	optionsSnapshotJson: jsonb('options_snapshot_json').$type<unknown>().notNull(),
+	sourceLocatorId: uuid('source_locator_id')
+});
+export const reasoningModels = pgTable('reasoning_models', {
+	id: id(),
+	code: text('code').notNull(),
+	title: text('title').notNull(),
+	description: text('description').notNull(),
+	scope: text('scope').notNull(),
+	curriculumId: uuid('curriculum_id'),
+	subjectId: uuid('subject_id'),
+	classroomId: uuid('classroom_id'),
+	currentPublishedVersionId: uuid('current_published_version_id')
+});
+export const reasoningModelVersions = pgTable('reasoning_model_versions', {
+	id: id(),
+	modelId: uuid('model_id').notNull(),
+	versionNumber: integer('version_number').notNull(),
+	status: text('status').notNull(),
+	changeSummary: text('change_summary').notNull(),
+	publishedAt: date('published_at')
+});
+export const reasoningNodeRevisions = pgTable('reasoning_node_revisions', {
+	id: id(),
+	stableNodeId: text('stable_node_id').notNull(),
+	modelVersionId: uuid('model_version_id').notNull(),
+	revisionLabel: text('revision_label').notNull(),
+	title: text('title').notNull(),
+	kind: text('kind').notNull(),
+	definition: text('definition').notNull(),
+	appliesWhenJson: jsonb('applies_when_json').$type<string[]>().notNull(),
+	doesNotApplyWhenJson: jsonb('does_not_apply_when_json').$type<string[]>().notNull(),
+	recognitionPrompt: text('recognition_prompt'),
+	choicesJson: jsonb('choices_json').$type<ReasoningNodeChoice[]>().notNull(),
+	allowsTerminalClassification: boolean('allows_terminal_classification').notNull(),
+	sourceRefsJson: jsonb('source_refs_json').$type<ReasoningNodeSourceRef[]>().notNull(),
+	reviewState: text('review_state').notNull()
+});
+export const reasoningNodeRelationships = pgTable('reasoning_node_relationships', {
+	id: id(),
+	modelVersionId: uuid('model_version_id').notNull(),
+	sourceStableNodeId: text('source_stable_node_id').notNull(),
+	targetStableNodeId: text('target_stable_node_id').notNull(),
+	relationshipType: text('relationship_type').notNull(),
+	notes: text('notes')
+});
+export const questionClassificationReports = pgTable('question_classification_reports', {
+	id: id(),
+	questionId: uuid('question_id').notNull(),
+	questionRevisionId: uuid('question_revision_id').notNull(),
+	modelId: uuid('model_id').notNull(),
+	modelVersionId: uuid('model_version_id').notNull(),
+	sourceLocatorId: uuid('source_locator_id'),
+	origin: text('origin').notNull(),
+	coverageStatus: text('coverage_status').notNull(),
+	coverageExplanation: text('coverage_explanation').notNull(),
+	reviewState: text('review_state').notNull(),
+	isOutdated: boolean('is_outdated').notNull()
+});
+export const classificationNodeLinks = pgTable('classification_node_links', {
+	reportId: uuid('report_id').notNull(),
+	nodeRevisionId: uuid('node_revision_id').notNull(),
+	stableNodeId: text('stable_node_id').notNull(),
+	sourceLocatorId: uuid('source_locator_id'),
+	justification: text('justification').notNull()
+});
+export const sourceLocators = pgTable('source_locators', {
+	id: id(),
+	sourceDocumentId: uuid('source_document_id').notNull(),
+	sourceRevision: integer('source_revision').notNull(),
+	pdfPageIndex: integer('pdf_page_index').notNull(),
+	printedPageLabel: text('printed_page_label'),
+	chapterLabel: text('chapter_label'),
+	sectionLabel: text('section_label'),
+	itemType: text('item_type').notNull(),
+	exerciseLabel: text('exercise_label'),
+	questionLabel: text('question_label'),
+	subquestionLabel: text('subquestion_label'),
+	extractedExcerpt: text('extracted_excerpt'),
+	correctedExcerpt: text('corrected_excerpt'),
+	verifiedAt: date('verified_at')
+});
+export const sourceDocuments = pgTable('source_documents', {
+	id: id(),
+	sourceCode: text('source_code').notNull(),
+	revision: integer('revision').notNull(),
+	title: text('title').notNull(),
+	classroomId: uuid('classroom_id'),
+	reviewState: text('review_state').notNull()
 });

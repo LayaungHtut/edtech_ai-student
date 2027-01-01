@@ -2,11 +2,13 @@
 
 ## Canonical source
 
-Read-only inspection on 2026-12-30 used:
+Read-only inspection on 2027-01-01 used:
 
-- `D:\Education_AI\edtech_ai_admin\src\lib\server\db\schema\{identity,academic,classroom,content,assessment,learning,platform}.ts`
+- `D:\Education_AI\edtech_ai_admin\src\lib\server\db\schema\{identity,academic,classroom,content,assessment,learning,platform,reasoning}.ts`
 - Admin `docs/AUTHENTICATION_SPEC.md`, `DATABASE_MIGRATION_POLICY.md`, `API_CONTRACTS.md`, `BUSINESS_RULES.md`, `LEARNING_ENGINE_SPEC.md`, `AI_INTEGRATION_SPEC.md`.
 - Admin `src/lib/server/db/seed-system.ts` for the confirmed `registration.self_signup_enabled` key and `{ enabled: boolean }` payload.
+
+Query-only projections in `src/lib/server/db/schema.ts` now cover Admin's `chapter_assessment_configs`, `assessment_question_revisions`, `reasoning_models`, `reasoning_model_versions`, `reasoning_node_revisions`, `reasoning_node_relationships`, `question_classification_reports`, `classification_node_links`, `source_locators`, and `source_documents` tables.
 
 The Teacher documentation was also inspected but its earlier missing-schema audit was stale; actual Admin schema files were used. Contracts were changing during development: rerun compatibility checks before deployment.
 

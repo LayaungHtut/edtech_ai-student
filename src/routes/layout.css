@@ -897,6 +897,99 @@ textarea {
 	color: #8d879d;
 	line-height: 1.8;
 }
+.feedback-list {
+	display: grid;
+	gap: 16px;
+	margin-top: 18px;
+}
+.feedback-item {
+	border: 1px solid #e7e9f0;
+	border-radius: 10px;
+	padding: 18px;
+	background: #fafafd;
+}
+.node-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+.stable-id {
+	font-family: var(--font-mono);
+	font-size: 11px;
+	color: #5b5599;
+	background: #f2f0fc;
+	padding: 3px 8px;
+	border-radius: 6px;
+}
+.citation-badge {
+	font-size: 11px;
+	font-weight: 600;
+	color: #4f46e5;
+	background: #efedff;
+	padding: 4px 9px;
+	border-radius: 6px;
+}
+.choice-grid {
+	display: grid;
+	gap: 12px;
+	margin-top: 16px;
+}
+.choice-card {
+	display: grid;
+	gap: 4px;
+	text-align: left;
+	padding: 16px;
+	border: 1px solid #dcd9f3;
+	border-radius: 10px;
+	background: #fff;
+	color: #25283d;
+	transition:
+		border-color 0.15s,
+		background-color 0.15s;
+}
+.choice-card:hover {
+	border-color: #4f46e5;
+	background: #f8f7ff;
+}
+.reasoning-path {
+	list-style: none;
+	padding: 0;
+	margin: 16px 0 0;
+	display: grid;
+	gap: 14px;
+}
+.reasoning-path li {
+	padding: 14px;
+	border-left: 3px solid #4f46e5;
+	background: #f8f8fc;
+	border-radius: 0 8px 8px 0;
+}
+.node-list {
+	display: grid;
+	gap: 8px;
+	margin-top: 12px;
+}
+.node-list-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	width: 100%;
+	text-align: left;
+	padding: 12px 14px;
+	border: 1px solid #e7e9f0;
+	border-radius: 9px;
+	background: #fff;
+}
+.node-list-item strong {
+	display: block;
+	font-size: 13px;
+}
+.node-list-item.selected {
+	border-color: #4f46e5;
+	background: #efedff;
+}
 @media (max-width: 1200px) {
 	.app-shell {
 		grid-template-columns: 220px minmax(0, 1fr);

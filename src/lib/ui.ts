@@ -1,6 +1,7 @@
 export const navigation = [
 	{ href: '/', label: 'My learning', icon: 'home' },
 	{ href: '/curriculum', label: 'Explore curriculum', icon: 'book' },
+	{ href: '/reasoning', label: 'Reasoning explorer', icon: 'branch' },
 	{ href: '/assessments', label: 'Assessments', icon: 'check' },
 	{ href: '/practice', label: 'Practice studio', icon: 'spark' },
 	{ href: '/mistakes', label: 'My mistakes map', icon: 'map' },

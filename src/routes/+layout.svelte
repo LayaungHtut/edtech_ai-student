@@ -13,6 +13,7 @@
 	let { children, data }: LayoutProps = $props();
 	let menuOpen = $state(false);
 	const secondaryPaths = [
+		'/reasoning',
 		'/mistakes',
 		'/retention',
 		'/analytics',

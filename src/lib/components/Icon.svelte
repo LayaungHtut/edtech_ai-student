@@ -15,7 +15,8 @@
 		arrow: 'M5 12h14m-5-5 5 5-5 5',
 		menu: 'M4 6h16M4 12h16M4 18h16',
 		grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
-		close: 'M6 6l12 12M18 6 6 18'
+		close: 'M6 6l12 12M18 6 6 18',
+		branch: 'M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 9a9 9 0 0 1-9 9'
 	};
 </script>
 
