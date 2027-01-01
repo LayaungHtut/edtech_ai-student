@@ -16,14 +16,19 @@ export const bottomNavigation: Array<{
 	prefixes: string[];
 }> = [
 	{ href: '/', label: 'Home', icon: 'home', prefixes: [] },
-	{ href: '/curriculum', label: 'Learn', icon: 'book', prefixes: ['/curriculum', '/concepts'] },
+	{
+		href: '/curriculum',
+		label: 'Learn',
+		icon: 'book',
+		prefixes: ['/curriculum', '/concepts', '/chapters']
+	},
 	{ href: '/practice', label: 'Practice', icon: 'spark', prefixes: ['/practice'] },
 	{ href: '/assessments', label: 'Assess', icon: 'check', prefixes: ['/assessments'] }
 ];
 export const modes = [
 	{ id: 'visuals', label: 'Visuals', icon: 'map' },
 	{ id: 'real_life_examples', label: 'Real-life examples', icon: 'home' },
-	{ id: 'step_by_step', label: 'Step by step', icon: 'check' },
+	{ id: 'step_by_step', label: 'First principle', icon: 'check' },
 	{ id: 'derivation', label: 'Derivation', icon: 'spark' },
 	{ id: 'example_problems', label: 'Worked examples', icon: 'book' }
 ] as const;

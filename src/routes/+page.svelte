@@ -4,10 +4,12 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import { dateLabel, statusLabel } from '#lib/ui.ts';
+	import { learningPath } from '#lib/learning-path.ts';
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
 	let mastered = $derived(data.records?.mastery.filter((m) => m.state === 'mastered').length ?? 0);
 	let review = $derived(data.records?.retention.find((r) => r.status !== 'paused'));
+	let grades = $derived(learningPath(data.concepts));
 </script>
 
 <svelte:head><title>My learning · Learnwise</title></svelte:head>
@@ -33,59 +35,84 @@
 			</p>
 		</div>
 	</div>{/if}
-<section class="hero-card">
-	<div class="hero-copy">
-		<span class="pill">YOUR NEXT STEP</span>
-		<h2>
-			{!data.student
-				? 'Big ideas start with'
-				: review
-					? 'Make what you learned'
-					: 'Follow your curiosity.'}<br />{!data.student
-				? 'a small first step.'
-				: review
-					? 'stay with you.'
-					: 'Build your understanding.'}
-		</h2>
-		<p>
-			{!data.student
-				? 'Explore your curriculum, find the connections, and turn practice into lasting understanding.'
-				: review
-					? `Your next scheduled review is ${review.name}, on ${dateLabel(review.nextReviewAt)}.`
-					: 'Open your curriculum to choose a concept, explore its prerequisites, and learn in a way that works for you.'}
-		</p>
-		<a
-			class="button hero-button"
-			href={resolve(
-				(!data.student
-					? '/login'
+{#if data.student}
+	<section class="card">
+		<p class="eyebrow">YOUR LEARNING PATH</p>
+		<h2>Choose your grade</h2>
+		<p class="help-text">Grade → Subject → Chapter → Learn → Foundation test → Maze</p>
+		<div class="concept-grid">
+			{#each grades as grade (grade.id)}
+				<a
+					class="concept-card"
+					href={resolve(`/curriculum?level=${grade.id}` as PathnameWithSearchOrHash)}
+				>
+					<Icon name="book" />
+					<h3>{grade.name}</h3>
+					<p>{grade.subjects.length} subjects available</p>
+					<span class="text-link">Choose a subject →</span>
+				</a>
+			{/each}
+		</div>
+		{#if !grades.length}<EmptyState
+				title="Your grades will appear here"
+				description="Your teacher needs to enroll you and publish the curriculum before you can start."
+			/>{/if}
+	</section>
+{:else}
+	<section class="hero-card">
+		<div class="hero-copy">
+			<span class="pill">YOUR NEXT STEP</span>
+			<h2>
+				{!data.student
+					? 'Big ideas start with'
 					: review
-						? '/retention'
-						: '/curriculum') as PathnameWithSearchOrHash
-			)}
-		>
-			{!data.student
-				? 'Start your learning journey'
-				: review
-					? 'View my reviews'
-					: 'Explore my curriculum'}<Icon name="arrow" size={18} />
-		</a><span class="hero-caption">Small steps. Deeper understanding.</span>
-	</div>
-	<div class="learning-orbit" aria-hidden="true">
-		<div class="orbit-ring ring-one"></div>
-		<div class="orbit-ring ring-two"></div>
-		<div class="orbit-center"><Icon name="book" size={52} /><span>Make it click.</span></div>
-		<span class="orbit-node node-one"><Icon name="spark" />Understand</span><span
-			class="orbit-node node-two"
-		>
-			<Icon name="check" />Practice
-		</span><span class="orbit-node node-three"><Icon name="clock" />Remember</span><span
-			class="orbit-star"
-		>
-			✧
-		</span>
-	</div>
-</section>
+						? 'Make what you learned'
+						: 'Follow your curiosity.'}<br />{!data.student
+					? 'a small first step.'
+					: review
+						? 'stay with you.'
+						: 'Build your understanding.'}
+			</h2>
+			<p>
+				{!data.student
+					? 'Explore your curriculum, find the connections, and turn practice into lasting understanding.'
+					: review
+						? `Your next scheduled review is ${review.name}, on ${dateLabel(review.nextReviewAt)}.`
+						: 'Open your curriculum to choose a concept, explore its prerequisites, and learn in a way that works for you.'}
+			</p>
+			<a
+				class="button hero-button"
+				href={resolve(
+					(!data.student
+						? '/login'
+						: review
+							? '/retention'
+							: '/curriculum') as PathnameWithSearchOrHash
+				)}
+			>
+				{!data.student
+					? 'Start your learning journey'
+					: review
+						? 'View my reviews'
+						: 'Explore my curriculum'}<Icon name="arrow" size={18} />
+			</a><span class="hero-caption">Small steps. Deeper understanding.</span>
+		</div>
+		<div class="learning-orbit" aria-hidden="true">
+			<div class="orbit-ring ring-one"></div>
+			<div class="orbit-ring ring-two"></div>
+			<div class="orbit-center"><Icon name="book" size={52} /><span>Make it click.</span></div>
+			<span class="orbit-node node-one"><Icon name="spark" />Understand</span><span
+				class="orbit-node node-two"
+			>
+				<Icon name="check" />Practice
+			</span><span class="orbit-node node-three"><Icon name="clock" />Remember</span><span
+				class="orbit-star"
+			>
+				✧
+			</span>
+		</div>
+	</section>
+{/if}
 <div class="stat-grid">
 	{#each [{ label: 'Concepts mastered', value: data.records ? mastered : '—', note: 'Demonstrated understanding', icon: 'spark' }, { label: 'Available concepts', value: data.student ? data.concepts.length : '—', note: 'Your learning path', icon: 'book' }, { label: 'Active mistakes', value: data.records ? data.records.mistakes.length : '—', note: 'Opportunities to grow', icon: 'map' }, { label: 'Scheduled reviews', value: data.records ? data.records.retention.filter((r) => r.status !== 'paused').length : '—', note: 'Keep knowledge fresh', icon: 'clock' }] as stat (stat)}<div
 			class="stat-card"

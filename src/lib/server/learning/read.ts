@@ -34,9 +34,13 @@ export async function curriculum(studentId: string) {
 			minutes: s.concepts.estimatedMinutes,
 			topic: s.topics.title,
 			chapter: s.chapters.title,
+			chapterId: s.chapters.id,
 			subject: s.subjects.name,
+			subjectId: s.subjects.id,
 			level: s.academicLevels.name,
+			levelId: s.academicLevels.id,
 			curriculum: s.curricula.name,
+			curriculumId: s.curricula.id,
 			state: s.masteryRecords.masteryState
 		})
 		.from(s.concepts)

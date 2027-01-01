@@ -4,7 +4,7 @@
 | ------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | 1 Foundation/design             | Responsive student shell, local fonts, accessible controls/empty states, Node adapter         | Browser checks and visual review                                                                             |
 | 2 Auth/database                 | Canonical query projections, session/login/signup/profile/reset redemption code               | Staging DB, screening-service connectivity, reset delivery and audit coverage                                |
-| 3 Dashboard/curriculum          | Real-record loaders, enrollment/published visibility, search/filter                           | Cross-student and cross-classroom staging tests; aggregate/pagination improvements                           |
+| 3 Dashboard/curriculum          | Real-record loaders, enrollment/published visibility, grade/subject/chapter navigation        | Cross-student and cross-classroom staging tests; search and aggregate/pagination improvements                |
 | 4 Graph/five modes              | Immediate-neighborhood Cytoscape, five content views, objectives/media, explicit lesson event | Approved content fixtures, rich content renderer and mode interaction policy                                 |
 | 5 Assessment                    | Timed single-answer attempts, draft saving, transactional scoring and finalization            | Immutable version contract; concurrency/replay/assignment tests against staging; confidence/error extensions |
 | 6 Tutor/friction                | Provider adapters only                                                                        | Effective settings, durable budgets/logging, grounding and hint persistence                                  |
@@ -15,6 +15,8 @@
 | 11 Security/testing/deployment  | Source checks, unit tests, browser/HTTP tests, Node build configuration                       | Staging integration, production rate limiting, performance/accessibility and deployment acceptance           |
 
 ## Outstanding integration dependencies
+
+- Chapter foundation/Maze assessment mappings, pass eligibility/version/retry rules, and feedback-release policy; see [Chapter learning flow](CHAPTER_LEARNING_FLOW.md). Grade → subject → chapter browsing and chapter learning stages are implemented; foundation/Maze execution is not.
 
 - Confirm the configured database is approved staging, designate disposable fixtures, and verify Admin-applied migrations/system roles.
 - Versioned canonical learning engine, question provenance and assessment snapshots.

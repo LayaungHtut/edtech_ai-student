@@ -12,7 +12,9 @@
 </script>
 
 <svelte:head><title>{data.concept.name} · Learnwise</title></svelte:head>
-<a class="text-link" href={resolve('/curriculum')}>← Back to curriculum</a>
+<a class="text-link" href={resolve('/chapters/[id]', { id: data.concept.chapterId })}>
+	← Back to chapter
+</a>
 <div class="page-heading">
 	<div>
 		<p class="eyebrow">{data.concept.subject} · {data.concept.chapter} · {data.concept.topic}</p>
